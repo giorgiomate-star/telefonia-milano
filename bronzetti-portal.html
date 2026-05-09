@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bronzetti – E-commerce Intelligente Telefonia & Energia</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--bg2:#0e1220;--bg3:#141c2e;--card:#111827;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#eef2ff;--muted:#7a8fbb;--subtle:#3d4f70;
+  --accent:#00d4ff;--accent2:#ff6b35;--green:#00e5a0;--purple:#a855f7;--gold:#f59e0b;
+  --grad1:linear-gradient(135deg,#00d4ff,#a855f7);
+  --grad2:linear-gradient(135deg,#ff6b35,#ff3d7f);
+  --grad3:linear-gradient(135deg,#00e5a0,#00d4ff);
+  --grad4:linear-gradient(135deg,#f59e0b,#ff6b35);
+  --sidebar:260px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ===================== LAYOUT DESKTOP ===================== */
+.app-shell{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);min-height:100vh;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;z-index:200;
+  transition:transform 0.3s;
+}
+.sidebar-logo{
+  padding:1.5rem 1.4rem 1.2rem;
+  border-bottom:1px solid var(--border);
+}
+.logo-text{
+  font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-1px;display:block;margin-bottom:3px;
+}
+.logo-sub{font-size:0.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto}
+.nav-section-label{
+  font-size:0.65rem;color:var(--subtle);text-transform:uppercase;letter-spacing:1.5px;
+  padding:1rem 1.4rem 0.4rem;font-weight:500;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:0.6rem 1.4rem;cursor:pointer;
+  color:var(--muted);font-size:0.87rem;
+  transition:all 0.18s;border-left:3px solid transparent;
+  position:relative;
+}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,212,255,0.06)}
+.nav-item .nav-icon{width:18px;text-align:center;font-size:1rem;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;font-size:0.65rem;font-weight:600;
+  background:var(--accent2);color:#fff;border-radius:10px;
+  padding:1px 6px;
+}
+.sidebar-footer{
+  padding:1rem 1.4rem;border-top:1px solid var(--border);
+}
+.user-mini{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--grad1);display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.user-mini-info strong{display:block;font-size:0.82rem;font-weight:500}
+.user-mini-info small{font-size:0.72rem;color:var(--muted)}
+
+/* MAIN CONTENT */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  height:58px;background:rgba(7,9,15,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;position:sticky;top:0;z-index:100;
+}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-search{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:24px;padding:0.35rem 0.9rem;
+  width:240px;transition:border-color 0.2s;
+}
+.topbar-search:focus-within{border-color:rgba(0,212,255,0.3)}
+.topbar-search input{
+  background:none;border:none;outline:none;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.83rem;
+  width:100%;
+}
+.topbar-search input::placeholder{color:var(--muted)}
+.icon-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1rem;transition:all 0.18s;position:relative;
+}
+.icon-btn:hover{border-color:var(--border2)}
+.notif-dot{
+  position:absolute;top:4px;right:4px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent2);border:2px solid var(--bg);
+}
+.content{padding:2rem;flex:1}
+
+/* ===================== PAGES ===================== */
+.page{display:none}
+.page.active{display:block}
+
+/* ===================== HERO HOME ===================== */
+.hero-desktop{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:3rem;margin-bottom:2rem;
+  position:relative;overflow:hidden;
+}
+.hero-desktop::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,0.08),transparent 60%);
+  pointer-events:none;
+}
+.hero-desktop::after{
+  content:'';position:absolute;bottom:-60px;left:300px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(168,85,247,0.07),transparent 60%);
+  pointer-events:none;
+}
+.hero-desktop-inner{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);
+  border-radius:20px;padding:0.3rem 1rem;font-size:0.75rem;color:var(--accent);
+  margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.7px;font-weight:500;
+}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero-desktop h1{
+  font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;
+  line-height:1.1;letter-spacing:-1.5px;margin-bottom:1rem;
+}
+.hero-desktop h1 em{
+  font-style:normal;background:var(--grad1);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-desktop p{color:var(--muted);font-size:1.02rem;line-height:1.65;margin-bottom:1.6rem;max-width:420px}
+.hero-btns{display:flex;gap:0.75rem;flex-wrap:wrap}
+.btn-primary{
+  background:var(--grad1);border:none;border-radius:24px;
+  padding:0.7rem 1.8rem;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;font-weight:500;color:#fff;cursor:pointer;
+  transition:opacity 0.15s,transform 0.15s;
+}
+.btn-primary:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-secondary{
+  background:transparent;border:1px solid var(--border2);border-radius:24px;
+  padding:0.7rem 1.6rem;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;color:var(--muted);cursor:pointer;transition:all 0.2s;
+}
+.btn-secondary:hover{color:var(--text);border-color:rgba(255,255,255,0.25)}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:1.2rem 1.4rem;
+  transition:border-color 0.2s;
+}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card .sc-icon{font-size:1.3rem;margin-bottom:0.6rem}
+.stat-card .sc-val{
+  font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;
+  letter-spacing:-0.5px;display:block;margin-bottom:2px;
+}
+.stat-card .sc-label{font-size:0.77rem;color:var(--muted)}
+.stat-card .sc-delta{font-size:0.72rem;font-weight:500;margin-top:4px}
+.delta-up{color:var(--green)}.delta-down{color:var(--accent2)}
+
+/* TWO-COL GRID */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:2rem}
+
+/* SECTION HEADER */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.sec-head h2{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.sec-head p{font-size:0.8rem;color:var(--muted);margin-top:2px}
+.see-all{font-size:0.8rem;color:var(--accent);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* OFFER CARD */
+.offer-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:1.2rem;
+  transition:border-color 0.2s,transform 0.15s;cursor:pointer;
+}
+.offer-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.offer-card.featured{border-color:rgba(0,212,255,0.3);position:relative;overflow:hidden}
+.offer-card.featured::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad1)}
+.oc-top{display:flex;align-items:center;gap:10px;margin-bottom:0.9rem}
+.oc-icon{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+}
+.oc-icon.tel{background:rgba(0,212,255,0.12)}
+.oc-icon.energy{background:rgba(255,107,53,0.12)}
+.oc-icon.combo{background:rgba(168,85,247,0.12)}
+.oc-icon.fibra{background:rgba(0,229,160,0.12)}
+.oc-name{flex:1}
+.oc-name strong{display:block;font-size:0.92rem;font-weight:500;margin-bottom:2px}
+.oc-name span{font-size:0.75rem;color:var(--muted)}
+.chip{font-size:0.67rem;font-weight:600;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:12px;letter-spacing:0.4px}
+.chip.hot{background:rgba(255,107,53,0.15);color:var(--accent2)}
+.chip.new{background:rgba(0,229,160,0.15);color:var(--green)}
+.chip.promo{background:rgba(168,85,247,0.15);color:var(--purple)}
+.chip.best{background:rgba(0,212,255,0.15);color:var(--accent)}
+.oc-feats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.feat{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:3px 9px;font-size:0.73rem;color:var(--muted)}
+.feat.hi{color:var(--accent);border-color:rgba(0,212,255,0.18)}
+.oc-bottom{display:flex;align-items:flex-end;justify-content:space-between}
+.price-block .orig{font-size:0.75rem;color:var(--muted);text-decoration:line-through}
+.price-block .curr{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700}
+.price-block .curr sub{font-size:0.7rem;font-weight:400;color:var(--muted)}
+.price-block .saving{font-size:0.72rem;color:var(--green);font-weight:500}
+.btn-add{
+  background:var(--grad1);border:none;border-radius:20px;
+  padding:0.5rem 1.2rem;font-family:'DM Sans',sans-serif;
+  font-size:0.82rem;font-weight:500;color:#fff;cursor:pointer;
+  transition:opacity 0.15s;white-space:nowrap;
+}
+.btn-add:hover{opacity:0.85}
+.btn-add.e{background:var(--grad2)}
+.btn-add.c{background:var(--grad1)}
+
+/* ===================== COMPARATORE ===================== */
+.compare-container{max-width:1200px}
+.compare-toolbar{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;
+}
+.filter-group{display:flex;gap:0.5rem;flex-wrap:wrap}
+.filter-pill{
+  background:var(--bg3);border:1px solid var(--border);border-radius:20px;
+  padding:0.4rem 1rem;font-size:0.8rem;color:var(--muted);cursor:pointer;transition:all 0.18s;
+}
+.filter-pill.on{background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,0.3);color:var(--accent)}
+.sort-select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:20px;
+  padding:0.4rem 1rem;font-size:0.8rem;color:var(--text);
+  font-family:'DM Sans',sans-serif;cursor:pointer;margin-left:auto;
+}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
+.compare-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  transition:border-color 0.2s,transform 0.15s;
+}
+.compare-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.cc-header{
+  background:var(--bg3);padding:1rem 1.2rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.cc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.cc-header-info{flex:1}
+.cc-header-info strong{display:block;font-size:0.9rem;font-weight:500}
+.cc-header-info span{font-size:0.73rem;color:var(--muted)}
+.cc-body{padding:1rem 1.2rem}
+.cc-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.82rem;
+}
+.cc-row:last-child{border-bottom:none}
+.cc-row .key{color:var(--muted)}
+.cc-row .val{font-weight:500;text-align:right}
+.cc-row .val.good{color:var(--green)}
+.cc-row .val.warn{color:var(--accent2)}
+.cc-footer{
+  padding:0.9rem 1.2rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.score-bar{flex:1;margin-right:1rem}
+.score-label{font-size:0.72rem;color:var(--muted);margin-bottom:4px}
+.score-track{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width 1s}
+.score-fill.s1{background:var(--grad1)}
+.score-fill.s2{background:var(--grad3)}
+.score-fill.s3{background:var(--grad2)}
+.score-fill.s4{background:var(--grad4)}
+
+/* COMPARE TABLE */
+.compare-table-wrap{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;margin-top:2rem;
+}
+.compare-table{width:100%;border-collapse:collapse;font-size:0.83rem}
+.compare-table th{
+  background:var(--bg3);padding:0.8rem 1rem;
+  text-align:left;font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);
+  border-bottom:1px solid var(--border);
+}
+.compare-table th.featured-col{color:var(--accent)}
+.compare-table td{
+  padding:0.75rem 1rem;border-bottom:1px solid var(--border);
+  color:var(--muted);vertical-align:middle;
+}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table td:first-child{color:var(--text);font-weight:500}
+.compare-table td.featured-col{background:rgba(0,212,255,0.03)}
+.check{color:var(--green);font-size:1rem}
+.cross{color:var(--subtle);font-size:0.9rem}
+
+/* ===================== PAGINA OPERATORE ===================== */
+.operator-hero{
+  background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:2.5rem;margin-bottom:2rem;position:relative;overflow:hidden;
+  display:flex;gap:2.5rem;align-items:center;
+}
+.operator-hero::before{
+  content:'';position:absolute;top:-50px;right:-50px;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(0,212,255,0.07),transparent 60%);
+}
+.op-logo-big{
+  width:80px;height:80px;border-radius:20px;
+  background:var(--grad1);display:flex;align-items:center;justify-content:center;
+  font-size:2rem;flex-shrink:0;
+}
+.op-info h1{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.op-info .op-desc{color:var(--muted);font-size:0.95rem;line-height:1.6;margin-bottom:1rem;max-width:500px}
+.op-meta{display:flex;gap:1.5rem;flex-wrap:wrap}
+.op-meta-item{text-align:center}
+.op-meta-item strong{display:block;font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700}
+.op-meta-item span{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.stars{color:var(--gold);font-size:0.9rem;margin-top:2px}
+
+.op-tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--border);
+  margin-bottom:2rem;
+}
+.op-tab{
+  padding:0.75rem 1.4rem;font-size:0.85rem;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;
+}
+.op-tab:hover{color:var(--text)}
+.op-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+.rating-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;
+}
+.rating-overview{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center;margin-bottom:1.2rem}
+.rating-big{text-align:center}
+.rating-big .num{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rating-big .stars-big{font-size:1.1rem;color:var(--gold)}
+.rating-big small{font-size:0.72rem;color:var(--muted)}
+.rating-bars{display:flex;flex-direction:column;gap:6px}
+.rating-bar-row{display:flex;align-items:center;gap:8px;font-size:0.75rem}
+.rating-bar-row span:first-child{width:24px;color:var(--muted);text-align:right}
+.rbar-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:3px;background:var(--grad1)}
+.rating-bar-row span:last-child{width:28px;color:var(--muted)}
+
+/* ===================== LOGIN / REGISTRAZIONE ===================== */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.auth-wrap::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:700px;height:400px;
+  background:radial-gradient(ellipse,rgba(0,212,255,0.06) 0%,transparent 70%);
+}
+.auth-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:24px;padding:2.5rem;width:100%;max-width:440px;position:relative;
+}
+.auth-logo{
+  font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;margin-bottom:1.5rem;
+}
+.auth-tabs{
+  display:flex;background:var(--bg3);border-radius:12px;padding:3px;margin-bottom:1.8rem;
+}
+.auth-tab{
+  flex:1;padding:0.5rem;text-align:center;border-radius:10px;cursor:pointer;
+  font-size:0.85rem;color:var(--muted);transition:all 0.2s;
+}
+.auth-tab.active{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:0.78rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:0.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  outline:none;transition:border-color 0.2s;
+}
+.form-input:focus{border-color:rgba(0,212,255,0.4)}
+.form-input::placeholder{color:var(--subtle)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.btn-auth{
+  width:100%;background:var(--grad1);border:none;border-radius:24px;
+  padding:0.85rem;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:500;
+  color:#fff;cursor:pointer;margin-top:0.5rem;transition:opacity 0.15s,transform 0.15s;
+}
+.btn-auth:hover{opacity:0.88;transform:translateY(-1px)}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.2rem 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:0.75rem;color:var(--muted)}
+.social-btns{display:flex;gap:0.75rem}
+.btn-social{
+  flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:0.65rem;font-size:0.85rem;cursor:pointer;color:var(--text);
+  font-family:'DM Sans',sans-serif;transition:border-color 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-social:hover{border-color:var(--border2)}
+.auth-footer{text-align:center;margin-top:1.2rem;font-size:0.78rem;color:var(--muted)}
+.auth-footer a{color:var(--accent);cursor:pointer}
+.auth-perks{
+  background:var(--bg3);border:1px solid var(--border);border-radius:14px;
+  padding:1rem;margin-bottom:1.5rem;
+}
+.perk-item{display:flex;align-items:center;gap:8px;font-size:0.82rem;padding:4px 0}
+.perk-item::before{content:'✓';color:var(--green);font-weight:700;font-size:0.8rem}
+
+/* ===================== DASHBOARD UTENTE ===================== */
+.dashboard-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.manage-table{width:100%;border-collapse:collapse}
+.manage-table th{
+  font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;
+  padding:0.7rem 1rem;text-align:left;border-bottom:1px solid var(--border);
+}
+.manage-table td{padding:0.85rem 1rem;border-bottom:1px solid var(--border);font-size:0.85rem}
+.manage-table tr:last-child td{border-bottom:none}
+.manage-table tr:hover td{background:rgba(255,255,255,0.01)}
+.td-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:0.9rem}
+.status-chip{font-size:0.68rem;font-weight:600;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.3px}
+.sc-active{background:rgba(0,229,160,0.12);color:var(--green)}
+.sc-pending{background:rgba(255,107,53,0.12);color:var(--accent2)}
+.sc-issue{background:rgba(168,85,247,0.12);color:var(--purple)}
+
+.mini-chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem}
+.mini-chart-wrap h3{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:0.3rem}
+.mini-chart-wrap p{font-size:0.75rem;color:var(--muted);margin-bottom:1rem}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.bar{flex:1;background:var(--bg3);border-radius:4px 4px 0 0;position:relative;transition:background 0.2s;cursor:pointer}
+.bar:hover{background:rgba(0,212,255,0.2)}
+.bar-fill{position:absolute;bottom:0;left:0;right:0;border-radius:4px 4px 0 0;transition:height 1s}
+.bar-label{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:0.6rem;color:var(--muted);white-space:nowrap}
+.chart-months{display:flex;gap:6px;margin-top:4px}
+.chart-month{flex:1;text-align:center;font-size:0.6rem;color:var(--subtle)}
+
+.notifications-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.notif-item{display:flex;gap:10px;padding:0.8rem 1rem;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{background:rgba(0,212,255,0.03)}
+.notif-dot2{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.notif-item .ni-text{font-size:0.8rem;line-height:1.4}
+.notif-item .ni-time{font-size:0.7rem;color:var(--muted);margin-top:2px}
+
+/* ===================== GENERAL ===================== */
+.card-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.panel-header{padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-header h3{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700}
+.panel-body{padding:1.2rem 1.4rem}
+.progress-item{margin-bottom:1rem}
+.progress-item:last-child{margin-bottom:0}
+.pi-top{display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:5px}
+.pi-track{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden}
+.pi-fill{height:100%;border-radius:4px}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);
+}
+.modal-overlay.show{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:2rem;max-width:500px;width:90%;position:relative;
+  animation:modalIn 0.25s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;
+  width:30px;height:30px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.9rem;
+}
+.modal h2{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:0.5rem}
+.modal p{color:var(--muted);font-size:0.87rem;margin-bottom:1.5rem;line-height:1.6}
+
+/* AI ASSISTANT FLOAT */
+.ai-float{
+  position:fixed;bottom:2rem;right:2rem;z-index:500;
+}
+.ai-btn{
+  width:52px;height:52px;border-radius:50%;
+  background:var(--grad1);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;box-shadow:0 4px 20px rgba(0,212,255,0.3);
+  transition:transform 0.2s;
+}
+.ai-btn:hover{transform:scale(1.08)}
+.ai-panel{
+  display:none;position:absolute;bottom:64px;right:0;
+  width:300px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+  animation:modalIn 0.2s ease;
+}
+.ai-panel.show{display:block}
+.ai-head{
+  background:var(--bg3);padding:0.9rem 1rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.ai-head strong{font-size:0.87rem;font-weight:500}
+.ai-head small{font-size:0.72rem;color:var(--green)}
+.ai-messages{padding:1rem;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.ai-msg{
+  background:var(--bg3);border-radius:10px;padding:0.6rem 0.8rem;
+  font-size:0.8rem;line-height:1.5;max-width:90%;
+}
+.ai-msg.user{background:rgba(0,212,255,0.1);margin-left:auto;color:var(--accent)}
+.ai-input-row{
+  display:flex;gap:6px;padding:0.75rem;border-top:1px solid var(--border);
+}
+.ai-inp{
+  flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:0.45rem 0.75rem;color:var(--text);font-size:0.8rem;font-family:'DM Sans',sans-serif;
+  outline:none;
+}
+.ai-send{
+  background:var(--grad1);border:none;border-radius:8px;
+  width:32px;height:32px;cursor:pointer;font-size:0.85rem;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--subtle);border-radius:3px}
+
+/* Mobile fallback */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col,.dashboard-grid{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr}
+  .hero-desktop-inner{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ====== SIDEBAR ====== -->
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-text">bronzetti.</span>
+    <span class="logo-sub">Smart utilities platform</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principale</div>
+    <div class="nav-item active" onclick="goTo('home',this)">
+      <span class="nav-icon">🏠</span> Home
+    </div>
+    <div class="nav-item" onclick="goTo('offerte',this)">
+      <span class="nav-icon">🏷️</span> Offerte
+      <span class="nav-badge">48</span>
+    </div>
+    <div class="nav-item" onclick="goTo('comparatore',this)">
+      <span class="nav-icon">⚖️</span> Comparatore
+    </div>
+    <div class="nav-section-label">Operatori</div>
+    <div class="nav-item" onclick="goTo('operatore',this)">
+      <span class="nav-icon">📡</span> Scheda Operatore
+    </div>
+    <div class="nav-item" onclick="goTo('dashboard',this)">
+      <span class="nav-icon">📊</span> Le mie utenze
+    </div>
+    <div class="nav-section-label">Account</div>
+    <div class="nav-item" onclick="goTo('auth',this)">
+      <span class="nav-icon">🔐</span> Login / Registrati
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">⚙️</span> Impostazioni
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">💬</span> Assistenza
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="avatar">MB</div>
+      <div class="user-mini-info">
+        <strong>Marco B.</strong>
+        <small>Piano Premium</small>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+  <header class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <span style="font-size:0.9rem;color:var(--muted)">🔍</span>
+        <input type="text" placeholder="Cerca offerte, operatori…" />
+      </div>
+      <div class="icon-btn" onclick="toggleAI()">🤖</div>
+      <div class="icon-btn">
+        🔔<span class="notif-dot"></span>
+      </div>
+      <div class="avatar" style="cursor:pointer;width:36px;height:36px;font-size:0.75rem">MB</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ====== PAGE: HOME ====== -->
+    <div class="page active" id="page-home">
+
+      <div class="hero-desktop">
+        <div class="hero-desktop-inner">
+          <div>
+            <div class="hero-badge"><span class="badge-dot"></span>Il primo e-commerce intelligente</div>
+            <h1>Risparmia su<br><em>telefonia</em> &<br><em>energia</em></h1>
+            <p>Confronta, acquista e gestisci tutte le tue utenze in un unico portale. Attivazione in pochi click, risparmio garantito dalla nostra IA.</p>
+            <div class="hero-btns">
+              <button class="btn-primary" onclick="goTo('comparatore',null)">Confronta offerte</button>
+              <button class="btn-secondary" onclick="openCalcModal()">Calcola risparmio</button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem">
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:0.5rem">📱</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:3px">50+ operatori</div>
+              <div style="font-size:0.75rem;color:var(--muted)">telefonia mobile e fissa</div>
+            </div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:0.5rem">⚡</div>
+              <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:3px">30+ fornitori</div>
+              <div style="font-size:0.75rem;color:var(--muted)">luce e gas</div>
+            </div>
+            <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.18);border-radius:14px;padding:1.2rem;text-align:center">
+              <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€480</div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-top:3px">risparmio medio/anno</div>
+            </div>
+            <div style="background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.18);border-radius:14px;padding:1.2rem;text-align:center">
+              <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--green)">320k+</div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-top:3px">clienti soddisfatti</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="sc-icon">📱</div>
+          <span class="sc-val" style="background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€9,99</span>
+          <span class="sc-label">Miglior offerta mobile</span>
+          <div class="sc-delta delta-up">↓ -33% vs media mercato</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">⚡</div>
+          <span class="sc-val" style="background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€0,17</span>
+          <span class="sc-label">Miglior tariffa energia/kWh</span>
+          <div class="sc-delta delta-up">↓ -23% vs prezzo tutelato</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">🌐</div>
+          <span class="sc-val" style="background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€24,95</span>
+          <span class="sc-label">Fibra 2.5Gbps top deal</span>
+          <div class="sc-delta delta-up">↓ -29% rispetto al listino</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">🎁</div>
+          <span class="sc-val" style="background:var(--grad4);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€54,99</span>
+          <span class="sc-label">Bundle telefonia + energia</span>
+          <div class="sc-delta delta-up">Risparmio fino a €300/anno</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="sec-head">
+            <div><h2>Offerte in evidenza</h2><p>Le migliori deal selezionate per te</p></div>
+            <button class="see-all" onclick="goTo('offerte',null)">Vedi tutte →</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.9rem" id="home-offers"></div>
+        </div>
+        <div>
+          <div class="sec-head"><h2>Come funziona</h2></div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--accent);flex-shrink:0">1</div>
+              <div><strong style="display:block;font-size:0.88rem;margin-bottom:3px">Confronta</strong><span style="font-size:0.78rem;color:var(--muted)">Il nostro algoritmo analizza 80+ operatori e trova le offerte migliori per te.</span></div>
+            </div>
+            <div style="display:flex;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.25);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--purple);flex-shrink:0">2</div>
+              <div><strong style="display:block;font-size:0.88rem;margin-bottom:3px">Acquista online</strong><span style="font-size:0.78rem;color:var(--muted)">Attiva la tua offerta in pochi click con firma digitale. Zero code, zero burocrazia.</span></div>
+            </div>
+            <div style="display:flex;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.25);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--green);flex-shrink:0">3</div>
+              <div><strong style="display:block;font-size:0.88rem;margin-bottom:3px">Gestisci tutto</strong><span style="font-size:0.78rem;color:var(--muted)">Controlla consumi, fatture e rinnovi dal pannello personale in un unico posto.</span></div>
+            </div>
+            <div style="display:flex;gap:1rem;padding:0.9rem 0">
+              <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.25);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--accent2);flex-shrink:0">4</div>
+              <div><strong style="display:block;font-size:0.88rem;margin-bottom:3px">Risparmia ogni anno</strong><span style="font-size:0.78rem;color:var(--muted)">L'IA monitora il mercato e ti avvisa quando c'è un'offerta migliore. Automatico.</span></div>
+            </div>
+          </div>
+          <div style="background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.18);border-radius:14px;padding:1.1rem;margin-top:1rem;display:flex;gap:10px;align-items:flex-start">
+            <span style="font-size:1.1rem">✦</span>
+            <div>
+              <strong style="font-size:0.85rem;display:block;margin-bottom:4px">IA Bronzetti attiva</strong>
+              <span style="font-size:0.77rem;color:var(--muted)">Monitora il mercato ogni giorno e ti propone automaticamente le offerte migliori ogni 6 mesi.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: OFFERTE ====== -->
+    <div class="page" id="page-offerte">
+      <div class="sec-head" style="margin-bottom:1.5rem">
+        <div><h2>Tutte le offerte</h2><p>80+ offerte da 50+ operatori selezionati</p></div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn-secondary" style="padding:0.45rem 1rem;font-size:0.82rem" onclick="goTo('comparatore',null)">⚖️ Confronta</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem" id="offer-filters">
+        <div class="filter-pill on" onclick="filterOffers('all',this)">Tutte</div>
+        <div class="filter-pill" onclick="filterOffers('tel',this)">📱 Mobile</div>
+        <div class="filter-pill" onclick="filterOffers('fibra',this)">🌐 Fibra</div>
+        <div class="filter-pill" onclick="filterOffers('energy',this)">⚡ Energia</div>
+        <div class="filter-pill" onclick="filterOffers('gas',this)">🔥 Gas</div>
+        <div class="filter-pill" onclick="filterOffers('combo',this)">🎁 Bundle</div>
+        <select class="sort-select" style="margin-left:auto" onchange="sortOffers(this.value)">
+          <option value="price">Ordina: Prezzo crescente</option>
+          <option value="saving">Maggior risparmio</option>
+          <option value="rating">Valutazione</option>
+          <option value="new">Più recenti</option>
+        </select>
+      </div>
+      <div class="compare-grid" id="offers-list"></div>
+    </div>
+
+    <!-- ====== PAGE: COMPARATORE ====== -->
+    <div class="page" id="page-comparatore">
+      <div class="sec-head" style="margin-bottom:1rem">
+        <div><h2>Comparatore avanzato</h2><p>Analizza e confronta le offerte in dettaglio</p></div>
+      </div>
+      <div class="compare-toolbar">
+        <div class="filter-group" id="comp-filters">
+          <div class="filter-pill on" onclick="compFilter('all',this)">Tutte le categorie</div>
+          <div class="filter-pill" onclick="compFilter('tel',this)">📱 Mobile</div>
+          <div class="filter-pill" onclick="compFilter('energy',this)">⚡ Energia</div>
+          <div class="filter-pill" onclick="compFilter('fibra',this)">🌐 Fibra</div>
+          <div class="filter-pill" onclick="compFilter('combo',this)">🎁 Bundle</div>
+        </div>
+        <select class="sort-select" onchange="sortCompare(this.value)">
+          <option>Prezzo crescente</option>
+          <option>Maggior risparmio</option>
+          <option>Punteggio IA</option>
+        </select>
+      </div>
+      <div class="compare-grid" id="compare-cards"></div>
+
+      <div class="compare-table-wrap" style="margin-top:2rem">
+        <div style="padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <h3 style="font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700">Tabella comparativa completa</h3>
+          <span style="font-size:0.75rem;color:var(--muted)">Aggiornato oggi</span>
+        </div>
+        <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Caratteristica</th>
+              <th class="featured-col">⭐ Unlimited 5G Pro</th>
+              <th>Luce Verde 24</th>
+              <th>Bundle Smart Home</th>
+              <th>Fibra Ultra 2.5G</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Prezzo mensile</td><td class="featured-col" style="color:var(--green);font-weight:600">€9,99</td><td>€37,40 stima</td><td>€54,99</td><td>€24,95</td></tr>
+            <tr><td>Risparmio annuo</td><td class="featured-col" style="color:var(--green)">€60</td><td style="color:var(--green)">€180</td><td style="color:var(--green)">€300</td><td style="color:var(--green)">€120</td></tr>
+            <tr><td>Vincolo contrattuale</td><td class="featured-col">Nessuno</td><td>24 mesi</td><td>24 mesi</td><td>Nessuno</td></tr>
+            <tr><td>Attivazione gratuita</td><td class="featured-col"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+            <tr><td>App gestione</td><td class="featured-col"><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">—</span></td></tr>
+            <tr><td>Energia rinnovabile</td><td class="featured-col"><span class="cross">—</span></td><td><span class="check">✓ 100%</span></td><td><span class="check">✓ 50%</span></td><td><span class="cross">—</span></td></tr>
+            <tr><td>Roaming EU</td><td class="featured-col"><span class="check">✓</span></td><td><span class="cross">—</span></td><td><span class="check">✓ SIM</span></td><td><span class="cross">—</span></td></tr>
+            <tr><td>Assistenza prioritaria</td><td class="featured-col"><span class="cross">—</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="cross">—</span></td></tr>
+            <tr><td>Punteggio IA Bronzetti</td><td class="featured-col" style="color:var(--accent);font-weight:600">9.4/10</td><td style="color:var(--green)">8.7/10</td><td style="color:var(--purple)">9.1/10</td><td style="color:var(--accent2)">8.2/10</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: OPERATORE ====== -->
+    <div class="page" id="page-operatore">
+      <div class="operator-hero">
+        <div class="op-logo-big">📡</div>
+        <div class="op-info">
+          <h1>Vodafone Italia</h1>
+          <p class="op-desc">Leader italiano nelle telecomunicazioni con oltre 25 milioni di clienti. Rete 5G Ultra disponibile in 200+ città. Offerte mobile, fibra e bundle casa.</p>
+          <div class="op-meta">
+            <div class="op-meta-item">
+              <strong>25M+</strong>
+              <span>Clienti</span>
+              <div class="stars">★★★★★</div>
+            </div>
+            <div class="op-meta-item">
+              <strong>4.3</strong>
+              <span>Valutazione</span>
+              <div class="stars">★★★★☆</div>
+            </div>
+            <div class="op-meta-item">
+              <strong>200+</strong>
+              <span>Città 5G</span>
+            </div>
+            <div class="op-meta-item">
+              <strong>#2</strong>
+              <span>In Italia</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;flex-direction:column;gap:0.7rem;align-items:flex-end">
+          <button class="btn-primary">Vedi offerte Vodafone</button>
+          <button class="btn-secondary" style="font-size:0.82rem;padding:0.5rem 1.1rem">🔔 Salva operatore</button>
+        </div>
+      </div>
+
+      <div class="op-tabs">
+        <div class="op-tab active" onclick="opTab(this,'tab-offerte-op')">Offerte attive</div>
+        <div class="op-tab" onclick="opTab(this,'tab-coverage')">Copertura</div>
+        <div class="op-tab" onclick="opTab(this,'tab-reviews')">Recensioni</div>
+        <div class="op-tab" onclick="opTab(this,'tab-info')">Info & Contatti</div>
+      </div>
+
+      <div id="tab-offerte-op">
+        <div class="compare-grid" id="op-offers"></div>
+      </div>
+
+      <div id="tab-coverage" style="display:none">
+        <div class="two-col">
+          <div class="card-panel">
+            <div class="panel-header"><h3>Copertura rete</h3></div>
+            <div class="panel-body">
+              <div class="progress-item">
+                <div class="pi-top"><span>5G Ultra</span><span style="color:var(--accent);font-weight:600">89%</span></div>
+                <div class="pi-track"><div class="pi-fill" style="width:89%;background:var(--grad1)"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="pi-top"><span>4G/LTE</span><span style="color:var(--green);font-weight:600">98%</span></div>
+                <div class="pi-track"><div class="pi-fill" style="width:98%;background:var(--grad3)"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="pi-top"><span>Fibra FTTH</span><span style="color:var(--purple);font-weight:600">72%</span></div>
+                <div class="pi-track"><div class="pi-fill" style="width:72%;background:var(--grad1)"></div></div>
+              </div>
+              <div class="progress-item">
+                <div class="pi-top"><span>FTTC/VDSL</span><span style="color:var(--accent2);font-weight:600">91%</span></div>
+                <div class="pi-track"><div class="pi-fill" style="width:91%;background:var(--grad2)"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-header"><h3>Velocità media misurata</h3></div>
+            <div class="panel-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                <div style="text-align:center;background:var(--bg3);border-radius:12px;padding:1rem">
+                  <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent)">287</div>
+                  <div style="font-size:0.72rem;color:var(--muted)">Mbps download</div>
+                </div>
+                <div style="text-align:center;background:var(--bg3);border-radius:12px;padding:1rem">
+                  <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--purple)">94</div>
+                  <div style="font-size:0.72rem;color:var(--muted)">Mbps upload</div>
+                </div>
+                <div style="text-align:center;background:var(--bg3);border-radius:12px;padding:1rem">
+                  <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--green)">18ms</div>
+                  <div style="font-size:0.72rem;color:var(--muted)">Latenza media</div>
+                </div>
+                <div style="text-align:center;background:var(--bg3);border-radius:12px;padding:1rem">
+                  <div style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--gold)">99.7%</div>
+                  <div style="font-size:0.72rem;color:var(--muted)">Uptime rete</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-reviews" style="display:none">
+        <div class="two-col">
+          <div class="rating-card">
+            <div class="rating-overview">
+              <div class="rating-big">
+                <div class="num">4.3</div>
+                <div class="stars-big">★★★★☆</div>
+                <small>su 12.480 recensioni</small>
+              </div>
+              <div class="rating-bars">
+                <div class="rating-bar-row"><span>5★</span><div class="rbar-track"><div class="rbar-fill" style="width:52%"></div></div><span>52%</span></div>
+                <div class="rating-bar-row"><span>4★</span><div class="rbar-track"><div class="rbar-fill" style="width:28%"></div></div><span>28%</span></div>
+                <div class="rating-bar-row"><span>3★</span><div class="rbar-track"><div class="rbar-fill" style="width:11%"></div></div><span>11%</span></div>
+                <div class="rating-bar-row"><span>2★</span><div class="rbar-track"><div class="rbar-fill" style="width:5%"></div></div><span>5%</span></div>
+                <div class="rating-bar-row"><span>1★</span><div class="rbar-track"><div class="rbar-fill" style="width:4%"></div></div><span>4%</span></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.9rem">
+              <div style="background:var(--bg3);border-radius:12px;padding:1rem">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <strong style="font-size:0.85rem">Marco T.</strong>
+                  <span style="color:var(--gold);font-size:0.85rem">★★★★★</span>
+                </div>
+                <p style="font-size:0.8rem;color:var(--muted);line-height:1.5">Ottima copertura 5G, attivazione velocissima tramite Bronzetti. Risparmio notevole rispetto alla vecchia offerta.</p>
+                <small style="font-size:0.7rem;color:var(--subtle)">2 giorni fa</small>
+              </div>
+              <div style="background:var(--bg3);border-radius:12px;padding:1rem">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <strong style="font-size:0.85rem">Giulia R.</strong>
+                  <span style="color:var(--gold);font-size:0.85rem">★★★★☆</span>
+                </div>
+                <p style="font-size:0.8rem;color:var(--muted);line-height:1.5">Rete veloce e stabile. Assistenza clienti migliorata nell'ultimo anno. Consigliato per chi cerca qualità.</p>
+                <small style="font-size:0.7rem;color:var(--subtle)">1 settimana fa</small>
+              </div>
+            </div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-header"><h3>Soddisfazione per area</h3></div>
+            <div class="panel-body">
+              <div class="progress-item"><div class="pi-top"><span>Qualità rete</span><span style="color:var(--green)">9.1/10</span></div><div class="pi-track"><div class="pi-fill" style="width:91%;background:var(--grad3)"></div></div></div>
+              <div class="progress-item"><div class="pi-top"><span>Rapporto qualità/prezzo</span><span style="color:var(--accent)">8.4/10</span></div><div class="pi-track"><div class="pi-fill" style="width:84%;background:var(--grad1)"></div></div></div>
+              <div class="progress-item"><div class="pi-top"><span>Assistenza clienti</span><span style="color:var(--purple)">7.8/10</span></div><div class="pi-track"><div class="pi-fill" style="width:78%;background:var(--grad1)"></div></div></div>
+              <div class="progress-item"><div class="pi-top"><span>App e strumenti</span><span style="color:var(--gold)">8.9/10</span></div><div class="pi-track"><div class="pi-fill" style="width:89%;background:var(--grad4)"></div></div></div>
+              <div class="progress-item"><div class="pi-top"><span>Trasparenza contratti</span><span style="color:var(--accent2)">7.2/10</span></div><div class="pi-track"><div class="pi-fill" style="width:72%;background:var(--grad2)"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-info" style="display:none">
+        <div class="two-col">
+          <div class="card-panel">
+            <div class="panel-header"><h3>Informazioni azienda</h3></div>
+            <div class="panel-body" style="font-size:0.85rem">
+              <table style="width:100%;border-collapse:collapse">
+                <tr><td style="color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">Sede legale</td><td style="padding:8px 0;border-bottom:1px solid var(--border);text-align:right">Milano, Via Jervis 13</td></tr>
+                <tr><td style="color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">P.IVA</td><td style="padding:8px 0;border-bottom:1px solid var(--border);text-align:right">IT08539010014</td></tr>
+                <tr><td style="color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">Fondata</td><td style="padding:8px 0;border-bottom:1px solid var(--border);text-align:right">1994</td></tr>
+                <tr><td style="color:var(--muted);padding:8px 0;border-bottom:1px solid var(--border)">Dipendenti</td><td style="padding:8px 0;border-bottom:1px solid var(--border);text-align:right">6.800+</td></tr>
+                <tr><td style="color:var(--muted);padding:8px 0">Gruppo</td><td style="padding:8px 0;text-align:right">Vodafone Group plc</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-header"><h3>Contatti assistenza</h3></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:0.75rem">
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:10px;padding:0.75rem">
+                <span>📞</span><div><strong style="font-size:0.85rem;display:block">190</strong><small style="color:var(--muted);font-size:0.75rem">Da cellulare Vodafone, gratuito</small></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:10px;padding:0.75rem">
+                <span>💬</span><div><strong style="font-size:0.85rem;display:block">Chat online</strong><small style="color:var(--muted);font-size:0.75rem">Disponibile 8:00–22:00 tutti i giorni</small></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:10px;padding:0.75rem">
+                <span>🏪</span><div><strong style="font-size:0.85rem;display:block">Punti vendita</strong><small style="color:var(--muted);font-size:0.75rem">2.400+ negozi su tutto il territorio</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: DASHBOARD ====== -->
+    <div class="page" id="page-dashboard">
+      <div class="stats-grid" style="margin-bottom:2rem">
+        <div class="stat-card">
+          <div class="sc-icon">💶</div>
+          <span class="sc-val" style="color:var(--green)">€109,38</span>
+          <span class="sc-label">Spesa mensile totale</span>
+          <div class="sc-delta delta-up">↓ -18% rispetto a prima</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">✅</div>
+          <span class="sc-val" style="color:var(--accent)">3</span>
+          <span class="sc-label">Contratti attivi</span>
+          <div class="sc-delta delta-up">Tutti regolari</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">⚡</div>
+          <span class="sc-val" style="color:var(--purple)">220 kWh</span>
+          <span class="sc-label">Consumo energia questo mese</span>
+          <div class="sc-delta delta-down">↑ +8% vs mese scorso</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-icon">🎯</div>
+          <span class="sc-val" style="color:var(--gold)">€328</span>
+          <span class="sc-label">Risparmiato quest'anno</span>
+          <div class="sc-delta delta-up">↑ Obiettivo €480 entro dicembre</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div>
+          <div class="card-panel">
+            <div class="panel-header">
+              <h3>Le mie utenze</h3>
+              <button class="btn-primary" style="padding:0.35rem 0.9rem;font-size:0.78rem;border-radius:16px" onclick="goTo('offerte',null)">+ Aggiungi</button>
+            </div>
+            <div style="overflow-x:auto">
+            <table class="manage-table">
+              <thead>
+                <tr>
+                  <th style="width:40px"></th>
+                  <th>Servizio</th>
+                  <th>Operatore</th>
+                  <th>Rinnovo</th>
+                  <th>Costo</th>
+                  <th>Stato</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="td-icon" style="background:rgba(0,212,255,0.1)">📱</div></td>
+                  <td><strong>Unlimited 5G Pro</strong><br><small style="color:var(--muted)">347 *** *812</small></td>
+                  <td>Vodafone</td>
+                  <td>15 giu 2025</td>
+                  <td style="font-weight:600">€9,99/mese</td>
+                  <td><span class="status-chip sc-active">Attivo</span></td>
+                  <td><button class="see-all">Gestisci</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-icon" style="background:rgba(255,107,53,0.1)">⚡</div></td>
+                  <td><strong>Luce Verde 24</strong><br><small style="color:var(--muted)">POD: IT001E12345</small></td>
+                  <td>Enel Energia</td>
+                  <td>Prezzo fisso 24m</td>
+                  <td style="font-weight:600">€37,40 stima</td>
+                  <td><span class="status-chip sc-active">Attivo</span></td>
+                  <td><button class="see-all">Gestisci</button></td>
+                </tr>
+                <tr>
+                  <td><div class="td-icon" style="background:rgba(168,85,247,0.1)">🔥</div></td>
+                  <td><strong>Eni Gas Relax</strong><br><small style="color:var(--muted)">PDR: IT002G98765</small></td>
+                  <td>Eni Plenitude</td>
+                  <td>Lettura attesa</td>
+                  <td style="font-weight:600">€62,00 stima</td>
+                  <td><span class="status-chip sc-pending">In attesa</span></td>
+                  <td><button class="see-all">Gestisci</button></td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <div class="card-panel" style="margin-top:1.2rem">
+            <div class="panel-header"><h3>Consumi mensili (€)</h3><span style="font-size:0.75rem;color:var(--muted)">Ultimi 6 mesi</span></div>
+            <div class="panel-body">
+              <div class="bar-chart" id="bar-chart"></div>
+              <div class="chart-months" id="chart-months"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1.2rem">
+          <div class="card-panel">
+            <div class="panel-header"><h3>Risparmio progressivo</h3></div>
+            <div class="panel-body">
+              <div style="text-align:center;margin-bottom:1rem">
+                <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent">€328</div>
+                <div style="font-size:0.75rem;color:var(--muted)">di €480 obiettivo annuale</div>
+              </div>
+              <div class="pi-track" style="height:10px;border-radius:6px;margin-bottom:0.75rem"><div class="pi-fill" style="width:68%;background:var(--grad3);height:100%;border-radius:6px"></div></div>
+              <div style="font-size:0.78rem;color:var(--muted);text-align:center">68% dell'obiettivo raggiunto · mancano €152</div>
+            </div>
+          </div>
+          <div class="notifications-card">
+            <div class="panel-header" style="padding:0.9rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <h3 style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700">Notifiche</h3>
+              <span style="font-size:0.72rem;color:var(--accent)">3 nuove</span>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-dot2" style="background:var(--accent)"></div>
+              <div>
+                <div class="ni-text">🤖 IA: trovata offerta migliore per Luce — potresti risparmiare altri <strong>€22/mese</strong></div>
+                <div class="ni-time">Ora</div>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-dot2" style="background:var(--gold)"></div>
+              <div>
+                <div class="ni-text">📄 Fattura Enel disponibile: €37,40 per maggio 2025</div>
+                <div class="ni-time">2 ore fa</div>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <div class="notif-dot2" style="background:var(--accent2)"></div>
+              <div>
+                <div class="ni-text">⚡ Consumo energia +8% rispetto al mese scorso</div>
+                <div class="ni-time">Ieri</div>
+              </div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-dot2" style="background:var(--subtle)"></div>
+              <div>
+                <div class="ni-text" style="color:var(--muted)">Rinnovo Vodafone confermato — €9,99 addebitato</div>
+                <div class="ni-time">5 giorni fa</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: AUTH ====== -->
+    <div class="page" id="page-auth">
+      <div style="display:flex;align-items:center;justify-content:center;min-height:70vh">
+        <div class="auth-card">
+          <div class="auth-logo">bronzetti.</div>
+          <div class="auth-tabs">
+            <div class="auth-tab active" id="tab-login" onclick="authTab('login')">Accedi</div>
+            <div class="auth-tab" id="tab-register" onclick="authTab('register')">Registrati</div>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <div id="login-form">
+            <div class="auth-perks">
+              <div class="perk-item">Risparmio medio €480/anno garantito dalla nostra IA</div>
+              <div class="perk-item">Gestisci tutte le utenze in un unico portale</div>
+              <div class="perk-item">Attivazione offerte in pochi click, zero burocrazia</div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" class="form-input" placeholder="nome@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" class="form-input" placeholder="La tua password" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:0.5rem">
+              <a style="font-size:0.78rem;color:var(--accent);cursor:pointer">Password dimenticata?</a>
+            </div>
+            <button class="btn-auth" onclick="loginSuccess()">Accedi al portale</button>
+            <div class="divider"><span>oppure</span></div>
+            <div class="social-btns">
+              <button class="btn-social">🇬 Google</button>
+              <button class="btn-social">🍎 Apple</button>
+            </div>
+            <div class="auth-footer">Non hai un account? <a onclick="authTab('register')">Registrati gratis</a></div>
+          </div>
+
+          <!-- REGISTER FORM -->
+          <div id="register-form" style="display:none">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome</label>
+                <input type="text" class="form-input" placeholder="Mario" />
+              </div>
+              <div class="form-group">
+                <label>Cognome</label>
+                <input type="text" class="form-input" placeholder="Rossi" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" class="form-input" placeholder="mario@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Telefono</label>
+              <input type="tel" class="form-input" placeholder="+39 333 000 0000" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" class="form-input" placeholder="Minimo 8 caratteri" />
+            </div>
+            <div class="form-group">
+              <label>Codice Fiscale</label>
+              <input type="text" class="form-input" placeholder="RSSMRA80A01H501Z" />
+            </div>
+            <button class="btn-auth" onclick="loginSuccess()">Crea il mio account gratis</button>
+            <div class="auth-footer" style="font-size:0.72rem;color:var(--subtle);margin-top:0.75rem">
+              Registrandoti accetti i <a style="color:var(--accent)">Termini di servizio</a> e la <a style="color:var(--accent)">Privacy Policy</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- MODAL CALCOLA RISPARMIO -->
+<div class="modal-overlay" id="calc-modal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeCalcModal()">✕</div>
+    <h2>Calcola il tuo risparmio</h2>
+    <p>Inserisci le spese mensili attuali per scoprire quanto potresti risparmiare passando alle offerte Bronzetti.</p>
+    <div class="form-group">
+      <label>Spesa telefonia €/mese</label>
+      <input type="number" class="form-input" id="m-tel" placeholder="es. 25" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Spesa luce €/mese</label>
+      <input type="number" class="form-input" id="m-luce" placeholder="es. 80" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Spesa gas €/mese</label>
+      <input type="number" class="form-input" id="m-gas" placeholder="es. 60" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Spesa internet casa €/mese</label>
+      <input type="number" class="form-input" id="m-fibra" placeholder="es. 35" min="0" />
+    </div>
+    <button class="btn-auth" onclick="calcSaving()">Calcola risparmio potenziale</button>
+    <div id="modal-result" style="display:none;margin-top:1rem;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.22);border-radius:14px;padding:1.1rem;text-align:center">
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:4px">Potresti risparmiare fino a</div>
+      <div id="modal-saving" style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--green)">€0</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:4px">all'anno con le migliori offerte selezionate</div>
+      <button class="btn-auth" style="margin-top:1rem;background:var(--grad3)" onclick="closeCalcModal();goTo('comparatore',null)">Scopri le offerte →</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI FLOAT BUTTON -->
+<div class="ai-float">
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-head">
+      <span style="font-size:1rem">✦</span>
+      <div>
+        <strong>Assistente IA Bronzetti</strong><br>
+        <small>Online · Risponde in 2s</small>
+      </div>
+    </div>
+    <div class="ai-messages" id="ai-msgs">
+      <div class="ai-msg">Ciao! Sono l'assistente IA di Bronzetti. Posso aiutarti a trovare la migliore offerta, calcolare il risparmio o spiegare i dettagli di un contratto. Come posso aiutarti?</div>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-inp" id="ai-inp" placeholder="Scrivi un messaggio…" onkeydown="if(event.key==='Enter')sendAI()" />
+      <button class="ai-send" onclick="sendAI()">→</button>
+    </div>
+  </div>
+  <button class="ai-btn" onclick="toggleAI()">✦</button>
+</div>
+
+<script>
+// ---- DATA ----
+const OFFERS = [
+  {id:1,cat:'tel',icon:'📱',iconClass:'tel',name:'Unlimited 5G Pro',operator:'Vodafone',sub:'SIM ricaricabile',chip:'hot',chipLabel:'Hot',feats:['∞ Giga 5G','Chiamate illimitate','Roaming EU','100 SMS'],highlight:'∞ Giga 5G',orig:'€14,99',curr:'9,99',currFull:'€9',currSub:',99/mese',saving:'Risparmi €60/anno',score:94,btn:'tel'},
+  {id:2,cat:'energy',icon:'⚡',iconClass:'energy',name:'Luce Verde 24',operator:'Enel Energia',sub:'Fornitura Casa',chip:'new',chipLabel:'New',feats:['100% rinnovabile','Prezzo fisso 24m','App inclusa','Assistenza h24'],highlight:'100% rinnovabile',orig:'€0,22/kWh',curr:'0,17',currFull:'€0,17',currSub:'/kWh',saving:'Risparmi €180/anno',score:87,btn:'energy'},
+  {id:3,cat:'combo',icon:'🎁',iconClass:'combo',name:'Bundle Smart Home',operator:'TIM',sub:'Fibra + Mobile + Gas',chip:'promo',chipLabel:'Promo',feats:['Fibra 1Gbps','SIM 100GB','Gas fisso','Modem incluso'],highlight:'Fibra 1Gbps',orig:'€79,99',curr:'54,99',currFull:'€54',currSub:',99/mese',saving:'Risparmi €300/anno',score:91,btn:'combo'},
+  {id:4,cat:'fibra',icon:'🌐',iconClass:'fibra',name:'Fibra Ultra 2.5G',operator:'Fastweb',sub:'FTTH pura',chip:'new',chipLabel:'New',feats:['2.5 Gbps download','Wi-Fi 6E incluso','Nessun vincolo','IPv6 nativa'],highlight:'2.5 Gbps download',orig:'€34,95',curr:'24,95',currFull:'€24',currSub:',95/mese',saving:'Risparmi €120/anno',score:82,btn:'tel'},
+  {id:5,cat:'tel',icon:'📱',iconClass:'tel',name:'Young 100GB',operator:'WINDTRE',sub:'Solo SIM under 30',chip:'best',chipLabel:'Consigliato',feats:['100GB 4G+','Chiamate illimitate','Portabilità inclusa','Senza vincoli'],highlight:'100GB 4G+',orig:'€11,99',curr:'7,99',currFull:'€7',currSub:',99/mese',saving:'Risparmi €48/anno',score:88,btn:'tel'},
+  {id:6,cat:'gas',icon:'🔥',iconClass:'energy',name:'Gas Relax Fisso',operator:'Eni Plenitude',sub:'Fornitura Gas Casa',chip:'new',chipLabel:'New',feats:['Prezzo fisso 12m','100% biometano','Fattura digitale','App controllo consumi'],highlight:'100% biometano',orig:'€0,98/Sm³',curr:'0,74',currFull:'€0,74',currSub:'/Sm³',saving:'Risparmi €140/anno',score:85,btn:'energy'},
+];
+
+function makeCard(o, btnFull){
+  return `<div class="offer-card ${o.id===1?'featured':''}" data-cat="${o.cat}">
+    <div class="oc-top">
+      <div class="oc-icon ${o.iconClass}">${o.icon}</div>
+      <div class="oc-name"><strong>${o.name}</strong><span>${o.operator} · ${o.sub}</span></div>
+      <span class="chip ${o.chip}">${o.chipLabel}</span>
+    </div>
+    <div class="oc-feats">
+      <span class="feat hi">${o.highlight}</span>
+      ${o.feats.slice(1).map(f=>`<span class="feat">${f}</span>`).join('')}
+    </div>
+    <div class="oc-bottom">
+      <div class="price-block">
+        <span class="orig">${o.orig}</span>
+        <div class="curr">${o.currFull}<sub>${o.currSub}</sub></div>
+        <span class="saving">${o.saving}</span>
+      </div>
+      ${btnFull ? `<button class="btn-add ${o.btn}" onclick="openActivateModal('${o.name}')">Attiva ora</button>` : `<button class="btn-add ${o.btn}" onclick="openActivateModal('${o.name}')">Attiva</button>`}
+    </div>
+  </div>`;
+}
+
+function makeCompareCard(o){
+  const fills = ['s1','s2','s3','s4'];
+  const fill = fills[o.id % fills.length];
+  return `<div class="compare-card" data-cat="${o.cat}">
+    <div class="cc-header">
+      <div class="cc-icon ${o.iconClass}">${o.icon}</div>
+      <div class="cc-header-info"><strong>${o.name}</strong><span>${o.operator}</span></div>
+      <span class="chip ${o.chip}">${o.chipLabel}</span>
+    </div>
+    <div class="cc-body">
+      <div class="cc-row"><span class="key">Categoria</span><span class="val">${catLabel(o.cat)}</span></div>
+      <div class="cc-row"><span class="key">Prezzo</span><span class="val good">${o.currFull}${o.currSub}</span></div>
+      <div class="cc-row"><span class="key">Risparmio</span><span class="val good">${o.saving.replace('Risparmi ','')}</span></div>
+      <div class="cc-row"><span class="key">Vincolo</span><span class="val">${o.cat==='combo'||o.cat==='energy'?'24 mesi':'Nessuno'}</span></div>
+      <div class="cc-row"><span class="key">Att. gratuita</span><span class="val check">✓ Sì</span></div>
+    </div>
+    <div class="cc-footer">
+      <div class="score-bar">
+        <div class="score-label">Punteggio IA: ${o.score}/100</div>
+        <div class="score-track"><div class="score-fill ${fill}" style="width:${o.score}%"></div></div>
+      </div>
+      <button class="btn-add ${o.btn}" onclick="openActivateModal('${o.name}')">Attiva</button>
+    </div>
+  </div>`;
+}
+
+function catLabel(c){return{tel:'📱 Mobile',energy:'⚡ Energia',fibra:'🌐 Fibra',combo:'🎁 Bundle',gas:'🔥 Gas'}[c]||c}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Home offers (first 3)
+  document.getElementById('home-offers').innerHTML = OFFERS.slice(0,3).map(o=>makeCard(o,true)).join('');
+  // All offers
+  document.getElementById('offers-list').innerHTML = OFFERS.map(o=>makeCard(o,true)).join('');
+  // Comparatore
+  document.getElementById('compare-cards').innerHTML = OFFERS.map(o=>makeCompareCard(o)).join('');
+  // Operator offers (tel only)
+  document.getElementById('op-offers').innerHTML = OFFERS.filter(o=>o.cat==='tel').map(o=>makeCard(o,true)).join('');
+  // Bar chart
+  buildBarChart();
+});
+
+function buildBarChart(){
+  const data = [95,110,88,102,115,109];
+  const months = ['Gen','Feb','Mar','Apr','Mag','Giu'];
+  const max = Math.max(...data);
+  const chart = document.getElementById('bar-chart');
+  const mths = document.getElementById('chart-months');
+  if(!chart) return;
+  chart.innerHTML = data.map((v,i)=>`
+    <div class="bar" style="height:100%">
+      <span class="bar-label">€${v}</span>
+      <div class="bar-fill" style="height:${Math.round(v/max*100)}%;background:${i===5?'var(--grad1)':'linear-gradient(to top,rgba(0,212,255,0.3),rgba(0,212,255,0.1))'}"></div>
+    </div>`).join('');
+  mths.innerHTML = months.map(m=>`<div class="chart-month">${m}</div>`).join('');
+}
+
+// ---- NAV ----
+const titles = {home:'Dashboard',offerte:'Offerte',comparatore:'Comparatore avanzato',operatore:'Scheda Operatore — Vodafone',dashboard:'Le mie utenze',auth:'Login / Registrazione'};
+function goTo(page, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[page]||page;
+  window.scrollTo(0,0);
+}
+
+// ---- FILTERS ----
+function filterOffers(cat, el){
+  document.querySelectorAll('#offer-filters .filter-pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#offers-list .offer-card').forEach(c=>{
+    c.style.display = (cat==='all'||c.dataset.cat===cat)?'':'none';
+  });
+}
+function compFilter(cat, el){
+  document.querySelectorAll('#comp-filters .filter-pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#compare-cards .compare-card').forEach(c=>{
+    c.style.display = (cat==='all'||c.dataset.cat===cat)?'':'none';
+  });
+}
+function sortOffers(v){
+  const grid = document.getElementById('offers-list');
+  let data = [...OFFERS];
+  if(v==='price') data.sort((a,b)=>parseFloat(a.curr)-parseFloat(b.curr));
+  if(v==='saving') data.sort((a,b)=>b.score-a.score);
+  if(v==='rating') data.sort((a,b)=>b.score-a.score);
+  grid.innerHTML = data.map(o=>makeCard(o,true)).join('');
+}
+function sortCompare(v){}
+
+// ---- AUTH ----
+function authTab(t){
+  document.getElementById('tab-login').classList.toggle('active', t==='login');
+  document.getElementById('tab-register').classList.toggle('active', t==='register');
+  document.getElementById('login-form').style.display = t==='login'?'':'none';
+  document.getElementById('register-form').style.display = t==='register'?'':'none';
+}
+function loginSuccess(){
+  alert('✅ Benvenuto su Bronzetti! Reindirizzamento alla dashboard...');
+  goTo('dashboard', document.querySelector('.nav-item:nth-child(6)'));
+}
+
+// ---- OP TABS ----
+function opTab(el, id){
+  document.querySelectorAll('.op-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-offerte-op','tab-coverage','tab-reviews','tab-info'].forEach(t=>{
+    document.getElementById(t).style.display = t===id?'':'none';
+  });
+}
+
+// ---- MODAL ----
+function openCalcModal(){ document.getElementById('calc-modal').classList.add('show') }
+function closeCalcModal(){ document.getElementById('calc-modal').classList.remove('show'); document.getElementById('modal-result').style.display='none' }
+function calcSaving(){
+  const t = parseFloat(document.getElementById('m-tel').value)||0;
+  const l = parseFloat(document.getElementById('m-luce').value)||0;
+  const g = parseFloat(document.getElementById('m-gas').value)||0;
+  const f = parseFloat(document.getElementById('m-fibra').value)||0;
+  const tot = (t+l+g+f)*12*0.28;
+  document.getElementById('modal-saving').textContent = '€'+Math.round(tot).toLocaleString('it-IT');
+  document.getElementById('modal-result').style.display='block';
+}
+function openActivateModal(name){
+  alert('🎉 Stai per attivare: '+name+'\n\nVerrai reindirizzato alla procedura di attivazione guidata con firma digitale.');
+}
+document.getElementById('calc-modal').addEventListener('click', function(e){ if(e.target===this) closeCalcModal() });
+
+// ---- AI ----
+const aiReplies = [
+  "Ottima domanda! Basandomi sul tuo profilo, ti consiglio l'offerta Unlimited 5G Pro di Vodafone a €9,99/mese. Risparmi €60 all'anno rispetto alla tua tariffa attuale.",
+  "Certo! Per l'energia domestica, Enel Luce Verde 24 offre il prezzo fisso più vantaggioso del momento: €0,17/kWh con 100% energia rinnovabile.",
+  "Il risparmio medio dei nostri clienti è €480/anno. Con il tuo profilo stimerei circa €320-420/anno attivando 2 offerte combinate.",
+  "Per confrontare le offerte vai nella sezione Comparatore. Ho già pre-filtrato le opzioni più adatte al tuo profilo di consumo!",
+];
+let aiIdx = 0;
+function toggleAI(){ document.getElementById('ai-panel').classList.toggle('show') }
+function sendAI(){
+  const inp = document.getElementById('ai-inp');
+  if(!inp.value.trim()) return;
+  const msgs = document.getElementById('ai-msgs');
+  msgs.innerHTML += `<div class="ai-msg user">${inp.value}</div>`;
+  inp.value = '';
+  setTimeout(()=>{
+    msgs.innerHTML += `<div class="ai-msg">${aiReplies[aiIdx%aiReplies.length]}</div>`;
+    aiIdx++;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 800);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+</script>
+</body>
+</html>
